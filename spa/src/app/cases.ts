@@ -65,7 +65,7 @@ const HOMELAB = "https://github.com/cujarrett/homelab/blob/main"
 // Pinned to a commit, not to main. A line range on a moving branch drifts silently and
 // eventually points at the wrong block; a permalink keeps pointing at the code that
 // actually rendered the YAML above. Repin when the composition changes materially.
-const COMPOSITION_SHA = "f8db1f6ffd7d0e4179d0d49211b29df1bf20ccb7"
+const COMPOSITION_SHA = "d343f49948f92f55f532dad8e1db83566a338513"
 const COMPOSITION = `https://github.com/cujarrett/homelab/blob/${COMPOSITION_SHA}/platform/api/composition.yaml`
 
 // GitHub wants the hyphen in the anchor; the badge shows an en dash.
@@ -174,7 +174,7 @@ spec:
         #   and the cards below account for them. no wildcard anywhere
         - "platform-connections-demo/upstream-api.platform-connections-demo.svc.cluster.local"
         # ...one entry per declared destination`,
-        sources: [composition("the Sidecar egress list", 1160, 1221)],
+        sources: [composition("the Sidecar egress list", 1162, 1223)],
         actor: "caller",
       },
       {
@@ -200,7 +200,7 @@ spec:
               # ↓ the identity the caller proved with its certificate
               - "cluster.local/ns/platform-connections-demo/sa/authorized-api"
               # a grant always covers the whole API`,
-        sources: [composition("the AuthorizationPolicy template", 1093, 1137)],
+        sources: [composition("the AuthorizationPolicy template", 1095, 1139)],
         actor: "callee",
       },
     ],
@@ -262,7 +262,7 @@ spec:
     # and has no certificate to present. App traffic is unaffected.
     "9090":
       mode: PERMISSIVE`,
-        sources: [composition("the PeerAuthentication template", 1069, 1091)],
+        sources: [composition("the PeerAuthentication template", 1071, 1093)],
         actor: "callee",
       },
       {
@@ -287,7 +287,7 @@ spec:
             principals:
               - "cluster.local/ns/platform-connections-demo/sa/authorized-api"
 # unauthorized-api appears in no rule that carries the app port, so it is refused`,
-        sources: [composition("the AuthorizationPolicy template", 1093, 1137)],
+        sources: [composition("the AuthorizationPolicy template", 1095, 1139)],
         actor: "callee",
       },
     ],
@@ -336,7 +336,7 @@ spec:
     - number: 443
       name: tls
       protocol: TLS      # the app's own TLS passes straight through`,
-        sources: [composition("the ServiceEntry per declared host", 1222, 1276)],
+        sources: [composition("the ServiceEntry per declared host", 1224, 1278)],
         actor: "caller",
       },
       {
@@ -350,7 +350,7 @@ spec:
     - hosts:
         - "istio-system/*"   # istiod, where the sidecar gets its config and certs
         - "./api.open-meteo.com"   # known is not enough, this line permits it`,
-        sources: [composition("the Sidecar egress list", 1160, 1221)],
+        sources: [composition("the Sidecar egress list", 1162, 1223)],
         actor: "caller",
       },
     ],
@@ -407,7 +407,7 @@ spec:
         - "istio-system/*"   # istiod, where the sidecar gets its config and certs
         - "./api.open-meteo.com"    # the one host it declared
 # example.com is on no list, so there is nowhere to send it`,
-        sources: [composition("REGISTRY_ONLY and the Sidecar egress list", 1160, 1221)],
+        sources: [composition("REGISTRY_ONLY and the Sidecar egress list", 1162, 1223)],
         actor: "caller",
       },
     ],
@@ -460,7 +460,7 @@ spec:
         # ↓ every table in the region shares this one host
         - "./dynamodb.us-east-1.amazonaws.com"
         # ...and one more from entra, on the next card`,
-        sources: [composition("the Sidecar egress list", 1160, 1221)],
+        sources: [composition("the Sidecar egress list", 1162, 1223)],
         actor: "caller",
       },
       {
@@ -478,7 +478,7 @@ spec:
     - number: 443
       name: tls
       protocol: TLS`,
-        sources: [composition("the ServiceEntry per derived endpoint", 1222, 1276)],
+        sources: [composition("the ServiceEntry per derived endpoint", 1224, 1278)],
         actor: "caller",
       },
     ],
@@ -612,9 +612,10 @@ spec:
   forProvider:
     principalObjectIdRef:
       name: platform-connections-demo-authorized-api-entra
+      namespace: platform-connections-demo
     # its own principal, by the ID Crossplane already observed
     resourceObjectId: <upstream-api principal ID>`,
-        sources: [composition("the RoleAssignment template", 872, 890)],
+        sources: [composition("the RoleAssignment template", 872, 891)],
         actor: "callee",
       },
     ],
@@ -684,8 +685,9 @@ kind: RoleAssignment
 spec:
   forProvider:
     principalObjectIdRef:
-      name: platform-connections-demo-authorized-api-entra`,
-        sources: [composition("one grant per allowed caller, and no more", 872, 890)],
+      name: platform-connections-demo-authorized-api-entra
+      namespace: platform-connections-demo`,
+        sources: [composition("one grant per allowed caller, and no more", 872, 891)],
         actor: "callee",
       },
     ],
