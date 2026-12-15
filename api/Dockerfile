@@ -5,7 +5,7 @@ RUN go mod download
 COPY . .
 RUN CGO_ENABLED=0 GOOS=linux go build -ldflags="-s -w" -o api .
 
-FROM ghcr.io/cujarrett/base-distroless:static-debian13@sha256:a8900525705863015823b54dc37e3ae497cc7bcd4025944c1758ec46dd74f77c
+FROM ghcr.io/cujarrett/base-distroless:static-debian13@sha256:d32af362ec58d073313aaadbb6f2a12f0dd65f3b85feb7a496865356c5249ec5
 COPY --from=builder /app/api /api
 EXPOSE 8080 9090
 ENTRYPOINT ["/api"]
