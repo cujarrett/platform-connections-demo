@@ -11,6 +11,13 @@ The page at connections.mattjarrett.dev and the three apps it calls. See [Platfo
 - **Never output a `git push` command.** The user pushes as a deliberate human step.
 - **No semicolons in TS.** The SPA enforces it with Prettier (`semi: false` in `spa/.prettierrc`), and CI runs `format:check`.
 
+### Screen sizes
+
+- **14 inch MacBook Pro: pages fit without scrolling wherever possible.** That is 1512 x 861 inside the browser, footer included.
+- **iPhone 14 Pro: every page is painless.** That is 393 x 660 inside Safari, with no sideways scrolling and the main action on the first screen.
+- **Apple Studio Display: the page scales up to fill it.** That is 2560 x 1300 inside the browser. Sizes are in rem and the root font size grows with the window.
+- Check all three sizes before calling a layout change done.
+
 ### Pre-commit safety check
 
 Before telling the user to commit, always run `/security-review`. Once it confirms the changes are safe, offer a suggested commit message. Do not run `git commit` yourself.
