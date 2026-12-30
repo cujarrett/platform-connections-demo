@@ -65,7 +65,7 @@ const HOMELAB = "https://github.com/cujarrett/homelab/blob/main"
 // Pinned to a commit, not to main. A line range on a moving branch drifts silently and
 // eventually points at the wrong block; a permalink keeps pointing at the code that
 // actually rendered the YAML above. Repin when the composition changes materially.
-const COMPOSITION_SHA = "9bc1467cdf448cc70e2fcf7b532c77e419b1a510"
+const COMPOSITION_SHA = "085b775054873f230dd5113bdc5b61f43e38bfcb"
 const COMPOSITION = `https://github.com/cujarrett/homelab/blob/${COMPOSITION_SHA}/platform/api/composition.yaml`
 
 // GitHub wants the hyphen in the anchor; the badge shows an en dash.
@@ -174,7 +174,7 @@ spec:
         #   and the cards below account for them. no wildcard anywhere
         - "platform-connections-demo/upstream-api.platform-connections-demo.svc.cluster.local"
         # ...one entry per declared destination`,
-        sources: [composition("the Sidecar egress list", 1314, 1375)],
+        sources: [composition("the Sidecar egress list", 1354, 1419)],
         actor: "caller",
       },
       {
@@ -200,7 +200,7 @@ spec:
               # ↓ the identity the caller proved with its certificate
               - "cluster.local/ns/platform-connections-demo/sa/authorized-api"
               # a grant always covers the whole API`,
-        sources: [composition("the AuthorizationPolicy template", 1247, 1291)],
+        sources: [composition("the AuthorizationPolicy template", 1287, 1331)],
         actor: "callee",
       },
     ],
@@ -262,7 +262,7 @@ spec:
     # and has no certificate to present. App traffic is unaffected.
     "9090":
       mode: PERMISSIVE`,
-        sources: [composition("the PeerAuthentication template", 1223, 1245)],
+        sources: [composition("the PeerAuthentication template", 1263, 1285)],
         actor: "callee",
       },
       {
@@ -287,7 +287,7 @@ spec:
             principals:
               - "cluster.local/ns/platform-connections-demo/sa/authorized-api"
 # unauthorized-api appears in no rule that carries the app port, so it is refused`,
-        sources: [composition("the AuthorizationPolicy template", 1247, 1291)],
+        sources: [composition("the AuthorizationPolicy template", 1287, 1331)],
         actor: "callee",
       },
     ],
@@ -336,7 +336,7 @@ spec:
     - number: 443
       name: tls
       protocol: TLS      # the app's own TLS passes straight through`,
-        sources: [composition("the ServiceEntry per declared host", 1376, 1433)],
+        sources: [composition("the ServiceEntry per declared host", 1420, 1477)],
         actor: "caller",
       },
       {
@@ -350,7 +350,7 @@ spec:
     - hosts:
         - "istio-system/*"   # istiod, where the sidecar gets its config and certs
         - "./api.open-meteo.com"   # known is not enough, this line permits it`,
-        sources: [composition("the Sidecar egress list", 1314, 1375)],
+        sources: [composition("the Sidecar egress list", 1354, 1419)],
         actor: "caller",
       },
     ],
@@ -407,7 +407,7 @@ spec:
         - "istio-system/*"   # istiod, where the sidecar gets its config and certs
         - "./api.open-meteo.com"    # the one host it declared
 # example.com is on no list, so there is nowhere to send it`,
-        sources: [composition("REGISTRY_ONLY and the Sidecar egress list", 1314, 1375)],
+        sources: [composition("REGISTRY_ONLY and the Sidecar egress list", 1354, 1419)],
         actor: "caller",
       },
     ],
@@ -460,7 +460,7 @@ spec:
         # ↓ every table in the region shares this one host
         - "./dynamodb.us-east-1.amazonaws.com"
         # ...and one more from entra, on the next card`,
-        sources: [composition("the Sidecar egress list", 1314, 1375)],
+        sources: [composition("the Sidecar egress list", 1354, 1419)],
         actor: "caller",
       },
       {
@@ -478,7 +478,7 @@ spec:
     - number: 443
       name: tls
       protocol: TLS`,
-        sources: [composition("the ServiceEntry per derived endpoint", 1376, 1433)],
+        sources: [composition("the ServiceEntry per derived endpoint", 1420, 1477)],
         actor: "caller",
       },
     ],
@@ -548,7 +548,7 @@ spec:
     api:
       # v1 tokens are issued by sts.windows.net and fail issuer checks
       requestedAccessTokenVersion: 2`,
-        sources: [composition("the Application template", 889, 928)],
+        sources: [composition("the Application template", 929, 968)],
         actor: "caller",
       },
       {
@@ -562,7 +562,7 @@ spec:
     subject: spiffe://homelab.local/ns/platform-connections-demo/sa/authorized-api
     audiences:
       - api://AzureADTokenExchange`,
-        sources: [composition("the FederatedIdentityCredential template", 950, 966)],
+        sources: [composition("the FederatedIdentityCredential template", 990, 1006)],
         actor: "caller",
       },
       {
@@ -583,8 +583,8 @@ spec:
     - hosts:
         - "./login.microsoftonline.com"`,
         sources: [
-          composition("the Entra env injection", 560, 576),
-          composition("login.microsoftonline.com, derived from needing an identity", 247, 252),
+          composition("the Entra env injection", 573, 589),
+          composition("login.microsoftonline.com, derived from needing an identity", 251, 256),
         ],
         actor: "caller",
       },
@@ -599,7 +599,7 @@ spec:
     value: Data.Read
     # not User - there is no person behind this call
     allowedMemberTypes: ["Application"]`,
-        sources: [composition("the AppRole template", 982, 1000)],
+        sources: [composition("the AppRole template", 1022, 1040)],
         actor: "callee",
       },
       {
@@ -615,7 +615,7 @@ spec:
       namespace: platform-connections-demo
     # its own principal, by the ID Crossplane already observed
     resourceObjectId: <upstream-api principal ID>`,
-        sources: [composition("the RoleAssignment template", 1007, 1026)],
+        sources: [composition("the RoleAssignment template", 1047, 1066)],
         actor: "callee",
       },
     ],
@@ -674,7 +674,7 @@ spec:
   forProvider:
     value: Data.Admin
     allowedMemberTypes: ["Application"]`,
-        sources: [composition("one AppRole per declared role", 982, 1000)],
+        sources: [composition("one AppRole per declared role", 1022, 1040)],
         actor: "callee",
       },
       {
@@ -687,7 +687,7 @@ spec:
     principalObjectIdRef:
       name: platform-connections-demo-authorized-api-entra
       namespace: platform-connections-demo`,
-        sources: [composition("one grant per allowed caller, and no more", 1007, 1026)],
+        sources: [composition("one grant per allowed caller, and no more", 1047, 1066)],
         actor: "callee",
       },
     ],
