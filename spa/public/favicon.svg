@@ -1,1 +1,14 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text y=".9em" font-size="90">🔗</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <style>
+    .bracket { fill: none; stroke: #67e8f9; stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; }
+    .arrow { fill: #0891b2; }
+    @media (prefers-color-scheme: dark) {
+      .bracket { stroke: #06b6d4; }
+      .arrow { fill: #a5f3fc; }
+    }
+  </style>
+  <path class="bracket" d="M19 10 H6 V54 H19" />
+  <path class="bracket" d="M45 10 H58 V54 H45" />
+  <path class="arrow" d="M32 16.5 L45.5 32 H18.5 Z" />
+  <rect class="arrow" x="27.5" y="29" width="9" height="22" rx="4.5" />
+</svg>
