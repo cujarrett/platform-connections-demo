@@ -24,18 +24,15 @@ interface Party {
   note?: string
 }
 
-// Each on-platform app keeps one colour across every card so the reader tracks
-// actors by sight. Off-platform destinations share one muted colour - they are
-// scenery, not participants. Green and red stay reserved for call results.
+// Each box wears the color of its type, the same as in Launchpad. The three APIs share
+// one color and are told apart by name, so no app looks allowed or refused before its call runs.
 const POD_CLASS: Record<string, string> = {
-  "authorized-api": "pod-authorized",
-  "unauthorized-api": "pod-unauthorized",
-  "upstream-api": "pod-callee",
-  "api.open-meteo.com": "pod-metro",
-  "example.com": "pod-example",
-  "dynamodb.us-east-1.amazonaws.com": "pod-dynamo",
+  "authorized-api": "type-app",
+  "unauthorized-api": "type-app",
+  "upstream-api": "type-app",
+  "dynamodb.us-east-1.amazonaws.com": "type-data",
 }
-const podClassOf = (name: string): string => POD_CLASS[name] ?? "pod-site"
+const podClassOf = (name: string): string => POD_CLASS[name] ?? "type-network"
 
 /**
  * One column per pod, caller left and callee right, matching the diagram above it.
@@ -114,7 +111,7 @@ interface Result {
 
       @for (c of cases; track c.title; let i = $index) {
         @if (c.section) {
-          <div class="layer" [class.entra]="c.section.label === 'Entra'">
+          <div class="layer {{ layerType(c.section.label) }}">
             <h2>{{ c.section.label }}</h2>
             <p>{{ c.section.blurb }}</p>
           </div>
@@ -122,7 +119,7 @@ interface Result {
         <section class="case" [class]="verdict(i)" [class.wide]="!!c.diagram" [id]="'case-' + i">
           <div class="narrative">
             @if (c.kind) {
-              <span class="kind" [class.entra]="c.kind.startsWith('entra')">{{ c.kind }}</span>
+              <span class="kind {{ layerType(c.kind) }}">{{ c.kind }}</span>
             }
             @if (c.title) {
               <h2>{{ c.title }}</h2>
@@ -146,7 +143,7 @@ interface Result {
                 >
                   <div class="pod-app">
                     <div class="role">caller</div>
-                    <div class="who">{{ call.from }}</div>
+                    <div class="who" [innerHTML]="wrapAtDots(call.from)"></div>
                   </div>
                   <div class="mesh" [class.gate]="call.enforcedAt === 'downstream'">
                     <span>service mesh</span>
@@ -170,7 +167,7 @@ interface Result {
                 >
                   <div class="pod-app">
                     <div class="role">callee</div>
-                    <div class="who">{{ call.to }}</div>
+                    <div class="who" [innerHTML]="wrapAtDots(call.to)"></div>
                     @if (call.enforcedAt !== "upstream") {
                       <div class="kind-note">{{ offPlatformKind(call.to) }}</div>
                     }
@@ -421,15 +418,22 @@ export class App {
   // card and the content spans both grid columns, so they are two separate elements.
   private readonly openPanels = signal<ReadonlySet<number>>(new Set())
 
-  // Each on-platform app keeps one colour across every card so the reader tracks
-  // actors by sight. Off-platform destinations share one muted colour - they are
-  // scenery, not participants. Green and red stay reserved for call results.
+  /** Entra decides who a caller is, so it is security. The mesh is network. */
+  layerType(label: string): string {
+    return label.toLowerCase().startsWith("entra") ? "type-security" : "type-network"
+  }
+
   podClass(name: string): string {
     return podClassOf(name)
   }
 
   /** Built once - the grouping is static, and the template reads it per case. */
   readonly parties: Party[][] = CASES.map(partiesOf)
+
+  /** Lets a long hostname wrap after a dot, but keeps the last two parts together. */
+  wrapAtDots(name: string): string {
+    return name.replace(/\.(?=.*\.)/g, ".<wbr>")
+  }
 
   // Off-platform destinations are not all alike to the app: one is a website it calls
   // over HTTP, the other a cloud service it calls through an SDK. To the mesh they are
@@ -438,7 +442,6 @@ export class App {
     return name.endsWith("amazonaws.com") ? "cloud service" : "public site"
   }
 
-  /** The hue of the pod a snippet belongs to - the same one that pod wears above. */
   isOpen(i: number): boolean {
     return this.openPanels().has(i)
   }
@@ -483,7 +486,7 @@ export class App {
     if (r.state === "idle") return "not run"
     if (r.state === "calling") return "calling…"
     if (r.code === 0) return "no response"
-    return `HTTP ${r.code}`
+    return `${this.mark(i)} HTTP ${r.code}`
   }
 
   /**

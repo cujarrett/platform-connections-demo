@@ -688,54 +688,71 @@ spec:
       <path d="M0 0 L8 4 L0 8 z" fill="currentColor" fill-opacity="0.55"/>
     </marker>
   </defs>
-  <rect x="310" y="6" width="380" height="56" rx="8" fill="#1a1d27" stroke="#6366f1" stroke-opacity="0.7"/>
+  <g class="type-security">
+  <rect x="310" y="6" width="380" height="56" rx="8"/>
   <text x="500" y="30" class="d-t">SPIRE</text>
   <text x="500" y="49" class="d-s">issues one identity per workload</text>
+  </g>
   <text x="500" y="84" class="d-id">spiffe://homelab.local/ns/&lt;namespace&gt;/sa/&lt;app&gt;</text>
-  <line x1="500" y1="92" x2="500" y2="116" stroke="#2e3347"/>
-  <line x1="170" y1="116" x2="830" y2="116" stroke="#2e3347"/>
-  <line x1="170" y1="116" x2="170" y2="132" stroke="#2e3347"/>
-  <rect x="30" y="132" width="280" height="56" rx="8" fill="#1a1d27" stroke="#03a9f4" stroke-opacity="0.55"/>
+  <line x1="500" y1="92" x2="500" y2="116" stroke="currentColor"/>
+  <line x1="170" y1="116" x2="830" y2="116" stroke="currentColor"/>
+  <line x1="170" y1="116" x2="170" y2="132" stroke="currentColor"/>
+  <g class="type-network">
+  <rect x="30" y="132" width="280" height="56" rx="8"/>
   <text x="170" y="156" class="d-t">X.509 SVID</text>
   <text x="170" y="175" class="d-s">presented on every connection</text>
-  <line x1="170" y1="188" x2="170" y2="200" stroke="#03a9f4" stroke-opacity="0.5" marker-end="url(#pc-arrow)"/>
-  <rect x="30" y="208" width="280" height="52" rx="8" fill="#1a1d27" stroke="#03a9f4" stroke-opacity="0.55"/>
+  <line x1="170" y1="188" x2="170" y2="200" stroke="currentColor" marker-end="url(#pc-arrow)"/>
+  <rect x="30" y="208" width="280" height="52" rx="8"/>
   <text x="170" y="230" class="d-t">Envoy sidecar</text>
   <text x="170" y="248" class="d-s">checks the cluster CA</text>
-  <line x1="170" y1="260" x2="170" y2="272" stroke="#03a9f4" stroke-opacity="0.5" marker-end="url(#pc-arrow)"/>
-  <rect x="30" y="280" width="280" height="52" rx="8" fill="#1a1d27" stroke="#03a9f4" stroke-opacity="0.55"/>
+  <line x1="170" y1="260" x2="170" y2="272" stroke="currentColor" marker-end="url(#pc-arrow)"/>
+  <rect x="30" y="280" width="280" height="52" rx="8"/>
   <text x="170" y="302" class="d-t">mTLS on every call</text>
   <text x="170" y="320" class="d-s">AuthorizationPolicy decides</text>
-  <line x1="170" y1="332" x2="170" y2="344" stroke="#03a9f4" stroke-opacity="0.5" marker-end="url(#pc-arrow)"/>
-  <text x="170" y="362" class="d-d" fill="#03a9f4">pod to pod</text>
-  <line x1="500" y1="116" x2="500" y2="132" stroke="#2e3347"/>
-  <rect x="360" y="132" width="280" height="56" rx="8" fill="#1a1d27" stroke="#ff4081" stroke-opacity="0.55"/>
+  <line x1="170" y1="332" x2="170" y2="344" stroke="currentColor" marker-end="url(#pc-arrow)"/>
+  </g>
+  <g class="type-app">
+  <rect x="100" y="348" width="140" height="28" rx="8"/>
+  <text x="170" y="366" class="d-d">pod to pod</text>
+  </g>
+  <line x1="500" y1="116" x2="500" y2="132" stroke="currentColor"/>
+  <g class="type-security">
+  <rect x="360" y="132" width="280" height="56" rx="8"/>
   <text x="500" y="156" class="d-t">JWT-SVID</text>
   <text x="500" y="175" class="d-s">aud: sts.amazonaws.com</text>
-  <line x1="500" y1="188" x2="500" y2="200" stroke="#ff4081" stroke-opacity="0.5" marker-end="url(#pc-arrow)"/>
-  <rect x="360" y="208" width="280" height="52" rx="8" fill="#1a1d27" stroke="#ff4081" stroke-opacity="0.55"/>
+  <line x1="500" y1="188" x2="500" y2="200" stroke="currentColor" marker-end="url(#pc-arrow)"/>
+  <rect x="360" y="208" width="280" height="52" rx="8"/>
   <text x="500" y="230" class="d-t">AWS STS</text>
   <text x="500" y="248" class="d-s">AssumeRoleWithWebIdentity (AWS SDK)</text>
-  <line x1="500" y1="260" x2="500" y2="272" stroke="#ff4081" stroke-opacity="0.5" marker-end="url(#pc-arrow)"/>
-  <rect x="360" y="280" width="280" height="52" rx="8" fill="#1a1d27" stroke="#ff4081" stroke-opacity="0.55"/>
+  <line x1="500" y1="260" x2="500" y2="272" stroke="currentColor" marker-end="url(#pc-arrow)"/>
+  <rect x="360" y="280" width="280" height="52" rx="8"/>
   <text x="500" y="302" class="d-t">temporary keys</text>
   <text x="500" y="320" class="d-s">IAM policy decides</text>
-  <line x1="500" y1="332" x2="500" y2="344" stroke="#ff4081" stroke-opacity="0.5" marker-end="url(#pc-arrow)"/>
-  <text x="500" y="362" class="d-d" fill="#ff4081">DynamoDB</text>
-  <line x1="830" y1="116" x2="830" y2="132" stroke="#2e3347"/>
-  <rect x="690" y="132" width="280" height="56" rx="8" fill="#1a1d27" stroke="#a5b4fc" stroke-opacity="0.55"/>
+  <line x1="500" y1="332" x2="500" y2="344" stroke="currentColor" marker-end="url(#pc-arrow)"/>
+  </g>
+  <g class="type-data">
+  <rect x="430" y="348" width="140" height="28" rx="8"/>
+  <text x="500" y="366" class="d-d">DynamoDB</text>
+  </g>
+  <line x1="830" y1="116" x2="830" y2="132" stroke="currentColor"/>
+  <g class="type-security">
+  <rect x="690" y="132" width="280" height="56" rx="8"/>
   <text x="830" y="156" class="d-t">JWT-SVID</text>
   <text x="830" y="175" class="d-s">aud: api://AzureADTokenExchange</text>
-  <line x1="830" y1="188" x2="830" y2="200" stroke="#a5b4fc" stroke-opacity="0.5" marker-end="url(#pc-arrow)"/>
-  <rect x="690" y="208" width="280" height="52" rx="8" fill="#1a1d27" stroke="#a5b4fc" stroke-opacity="0.55"/>
+  <line x1="830" y1="188" x2="830" y2="200" stroke="currentColor" marker-end="url(#pc-arrow)"/>
+  <rect x="690" y="208" width="280" height="52" rx="8"/>
   <text x="830" y="230" class="d-t">Microsoft Entra</text>
   <text x="830" y="248" class="d-s">client_assertion (MSAL)</text>
-  <line x1="830" y1="260" x2="830" y2="272" stroke="#a5b4fc" stroke-opacity="0.5" marker-end="url(#pc-arrow)"/>
-  <rect x="690" y="280" width="280" height="52" rx="8" fill="#1a1d27" stroke="#a5b4fc" stroke-opacity="0.55"/>
+  <line x1="830" y1="260" x2="830" y2="272" stroke="currentColor" marker-end="url(#pc-arrow)"/>
+  <rect x="690" y="280" width="280" height="52" rx="8"/>
   <text x="830" y="302" class="d-t">access token</text>
   <text x="830" y="320" class="d-s">roles decides</text>
-  <line x1="830" y1="332" x2="830" y2="344" stroke="#a5b4fc" stroke-opacity="0.5" marker-end="url(#pc-arrow)"/>
-  <text x="830" y="362" class="d-d" fill="#a5b4fc">upstream-api</text>
+  <line x1="830" y1="332" x2="830" y2="344" stroke="currentColor" marker-end="url(#pc-arrow)"/>
+  </g>
+  <g class="type-app">
+  <rect x="760" y="348" width="140" height="28" rx="8"/>
+  <text x="830" y="366" class="d-d">upstream-api</text>
+  </g>
 </svg>`,
     docs: [CONNECTIONS_DOC, APP_CONFIG_DOC, NOTHING_NOVEL],
   },

@@ -4,6 +4,10 @@ const escapeHtml = (text: string): string =>
 const span = (cls: string, text: string): string =>
   text ? `<span class="${cls}">${escapeHtml(text)}</span>` : ""
 
+// A flow value such as `[]` or a list keeps the string color.
+const value = (text: string): string =>
+  span(/^(true|false|null|-?\d+(\.\d+)?)\s*$/.test(text) ? "y-num" : "y-val", text)
+
 /**
  * Colors the small slice of YAML these cards use. A full highlighter is a large
  * dependency for five short snippets, and since every snippet is block style there
@@ -21,14 +25,14 @@ export function highlightYaml(source: string): string {
       // indent, optional list dash, key, colon, value
       const keyed = code.match(/^(\s*)(-\s+)?([A-Za-z_][\w.-]*)(:)(\s*)(.*)$/)
       if (keyed) {
-        const [, indent, dash, key, colon, gap, value] = keyed
+        const [, indent, dash, key, colon, gap, rest] = keyed
         return (
           indent +
           (dash ? span("y-p", dash) : "") +
           span("y-key", key) +
           span("y-p", colon) +
           gap +
-          span("y-val", value) +
+          value(rest) +
           comment
         )
       }
@@ -36,8 +40,8 @@ export function highlightYaml(source: string): string {
       // a bare list item, e.g. `- "…/sa/authorized-api"`
       const item = code.match(/^(\s*)(-\s+)(.*)$/)
       if (item) {
-        const [, indent, dash, value] = item
-        return indent + span("y-p", dash) + span("y-val", value) + comment
+        const [, indent, dash, rest] = item
+        return indent + span("y-p", dash) + value(rest) + comment
       }
 
       return escapeHtml(code) + comment

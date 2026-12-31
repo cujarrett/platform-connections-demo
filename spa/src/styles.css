@@ -1,35 +1,48 @@
 /* ── Design tokens - shared with Launchpad ───────────────── */
 :root {
-  --color-bg: #0f1117;
-  --color-surface: #1a1d27;
-  --color-surface-alt: #22263a;
-  --color-border: #2e3347;
-  --color-text: #e2e8f0;
-  --color-text-muted: #8492a6;
-  --color-accent: #6366f1;
-  --color-accent-hover: #4f46e5;
-  /* The accent is a fill and border colour - as small text on these surfaces it lands
-     near 3:1 and is genuinely hard to read. Anything accent-coloured that is text uses
-     this lighter indigo instead. */
-  --color-accent-text: #a5b4fc;
-  --color-success: #22c55e;
+  --color-bg: #262c36;
+  --color-surface: #2f3744;
+  --color-surface-alt: #3a4453;
+  /* Behind code, and darker than the page. */
+  --color-code: #1c212a;
+  --color-border: #465163;
+  --color-text: #ffffff;
+  --color-text-muted: #aeb7c6;
+  --color-accent: #4a82ff;
+  --color-accent-hover: #6b99ff;
+  --color-on-accent: #161a21;
+  --mark-bracket: #6366f1;
+  /* Accent-colored text uses this lighter blue, because the accent is hard to read
+     as small text on these surfaces. */
+  --color-accent-text: #8fb2ff;
+  /* White, because green is the color of an app here. A check mark says it worked. */
+  --color-success: #ffffff;
   --color-warning: #f59e0b;
   --color-error: #ef4444;
-
-  /* Actor hues - referenced by the pods and by the wire, so a character keeps
-     one colour wherever it appears. */
-  --actor-authorized: #00e676;
-  --actor-unauthorized: #f44336;
-  --actor-callee: #03a9f4;
-  --actor-metro: #ff6d00;
-  --actor-example: #795548;
-  --actor-dynamo: #ff4081;
 
   --radius-sm: 6px;
   --radius-md: 10px;
 
   --font-sans: "Inter", system-ui, -apple-system, sans-serif;
   --font-mono: "JetBrains Mono", "Fira Code", monospace;
+}
+
+/* One color per type of thing, the same as Launchpad. */
+.type-app {
+  --tile: #8fff00;
+  --tile-text: #161a21;
+}
+.type-data {
+  --tile: #10122b;
+  --tile-text: #ffffff;
+}
+.type-security {
+  --tile: #4b22ff;
+  --tile-text: #ffffff;
+}
+.type-network {
+  --tile: #f7f3e3;
+  --tile-text: #161a21;
 }
 
 *,
@@ -41,6 +54,8 @@
 }
 
 html {
+  color-scheme: dark;
+  background: var(--color-bg);
   scroll-behavior: smooth;
   /* Reads as a walkthrough, not a dense app UI. This is the single size knob -
      everything below is in rem, so changing it scales the page like browser zoom. */
@@ -48,6 +63,7 @@ html {
 }
 
 body {
+  min-height: 100dvh;
   background: var(--color-bg);
   color: var(--color-text);
   font-family: var(--font-sans);
@@ -77,10 +93,10 @@ pre {
   padding: 0.8rem 1rem;
   overflow-x: auto;
   background:
-    linear-gradient(to right, var(--color-bg), var(--color-bg)) 0 0 / 100% 100% local,
+    linear-gradient(to right, var(--color-code), var(--color-code)) 0 0 / 100% 100% local,
     linear-gradient(to left, transparent, color-mix(in srgb, #000 55%, transparent)) right / 2rem
       100% no-repeat scroll;
-  background-color: var(--color-bg);
+  background-color: var(--color-code);
   font-size: 0.66rem;
   line-height: 1.65;
   margin-top: 0.85rem;
@@ -91,20 +107,22 @@ pre code {
   padding: 0;
 }
 
-/* YAML syntax colors - see yaml-highlight.ts. Muted rather than neon so the
-   green here never competes with the green that means "allowed". */
+/* YAML in the colors of my VS Code theme, Between Stars. See yaml-highlight.ts.
+   Comments are a lighter shade of the theme's, so they stay readable at this size. */
 .y-key {
-  color: #e58fbe;
+  color: #8be9fd;
 }
 .y-val {
-  color: #6fcf97;
+  color: #27ffd4;
+}
+.y-num {
+  color: #f2ff7a;
 }
 .y-p {
-  color: #6b7686;
+  color: #ff79c6;
 }
 .y-c {
-  color: #6b7686;
-  font-style: italic;
+  color: #8191c2;
 }
 
 /* ── Scroll progress ────────────────────────────────────── */
@@ -132,7 +150,7 @@ pre code {
 .hero {
   padding: 2.75rem 0 2.5rem;
   text-align: center;
-  max-width: 40rem;
+  max-width: 46rem;
   margin: 0 auto;
 }
 
@@ -181,10 +199,10 @@ pre code {
   margin-top: 0.6rem !important;
 }
 h1 {
-  font-size: 2.35rem;
-  font-weight: 600;
-  letter-spacing: -0.02em;
-  line-height: 1.25;
+  font-size: clamp(1.7rem, 7vw, 2.6rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
 }
 .hero p {
   color: var(--color-text-muted);
@@ -200,29 +218,23 @@ h1 {
 /* One band per enforcement layer. The two runs look alike on purpose - same shape,
    same declarations - so the page has to say out loud where one stops. */
 .layer {
-  border-top: 2px solid var(--color-text-muted);
-  padding: 1.5rem 0 0.25rem;
+  border-radius: var(--radius-md);
+  padding: 1.1rem 1.35rem 1.2rem;
   margin-top: 1.5rem;
+  background: var(--tile);
+  color: var(--tile-text);
 }
 .layer h2 {
-  font-size: 0.78rem;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--color-text);
-  margin: 0 0 0.35rem;
+  font-size: 1.6rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  margin: 0 0 0.3rem;
 }
 .layer p {
   margin: 0;
   max-width: 62ch;
   font-size: 0.85rem;
-  color: var(--color-text-muted);
-}
-.layer.entra {
-  border-top-color: color-mix(in srgb, var(--color-accent, #8b8bf5) 70%, var(--color-border));
-}
-.layer.entra h2 {
-  color: color-mix(in srgb, var(--color-accent, #8b8bf5) 75%, var(--color-text));
 }
 
 .case {
@@ -302,18 +314,7 @@ h1 {
   color: color-mix(in srgb, var(--color-warning) 55%, var(--color-text));
 }
 
-.narrative .kind {
-  transition:
-    border-color 0.6s ease,
-    color 0.6s ease;
-}
-.case.allow .kind {
-  border-color: color-mix(in srgb, var(--color-success) 45%, var(--color-border));
-}
-.case.deny .kind {
-  border-color: color-mix(in srgb, var(--color-error) 45%, var(--color-border));
-}
-.case:first-of-type {
+.layer + .case {
   border-top: none;
 }
 
@@ -325,13 +326,13 @@ h1 {
   letter-spacing: 0.05em;
   padding: 0.2rem 0.6rem;
   border-radius: 100px;
-  border: 1px solid var(--color-border);
-  background: var(--color-surface-alt);
-  color: var(--color-text-muted);
+  background: var(--tile);
+  color: var(--tile-text);
 }
 h2 {
-  font-size: 1.35rem;
-  font-weight: 600;
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.25;
   letter-spacing: -0.01em;
   margin: 0.7rem 0 0.4rem;
 }
@@ -378,12 +379,10 @@ h2 {
   flex-direction: column;
   justify-content: space-between;
   overflow: hidden;
-  background: var(--color-surface-alt);
-  border: 1px solid var(--color-border);
+  background: var(--tile);
+  color: var(--tile-text);
   border-radius: var(--radius-sm);
-  transition:
-    border-color 0.3s,
-    box-shadow 0.3s;
+  transition: box-shadow 0.3s;
 }
 .pod-app {
   padding: 0.55rem 0.6rem 0.5rem;
@@ -393,66 +392,31 @@ h2 {
   font-size: 0.6rem;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: var(--color-text-muted);
   margin-top: 0.3rem;
 }
-/* A ring, not a border colour - .pod.acting is two classes and would otherwise
-   outrank the single-class actor colors, wiping the character hue off exactly the
-   pod being pointed at. */
+/* A ring marks the pod that decides, and leaves its type color alone. */
 .pod.acting {
-  box-shadow: 0 0 0 1px var(--color-text-muted);
+  box-shadow:
+    0 0 0 2px var(--color-surface),
+    0 0 0 4px var(--color-text);
+}
+/* Navy is close to the card's slate, so an outline marks the tile. */
+.pod.type-data {
+  box-shadow: inset 0 0 0 1px var(--color-text-muted);
 }
 .pod .role {
   font-size: 0.6rem;
   letter-spacing: 0.07em;
   text-transform: uppercase;
   font-weight: 600;
-  color: var(--color-text-muted);
 }
 .pod .who {
   font-family: var(--font-mono);
-  font-size: 0.8rem;
+  font-size: 0.85rem;
+  font-weight: 700;
+  line-height: 1.35;
   margin: 0.1rem 0 0.45rem;
-  word-break: break-all;
-}
-
-/* One colour per actor. Each class sets --actor and nothing else; every surface below
-   reads that one variable, so retuning a character is a one-line change and no rule can
-   silently cancel another - an earlier version wiped the fill on four of them. */
-.pod-authorized {
-  --actor: var(--actor-authorized);
-}
-.pod-unauthorized {
-  --actor: var(--actor-unauthorized);
-}
-.pod-callee {
-  --actor: var(--actor-callee);
-}
-.pod-metro {
-  --actor: var(--actor-metro);
-}
-.pod-example {
-  --actor: var(--actor-example);
-}
-.pod-dynamo {
-  --actor: var(--actor-dynamo);
-}
-.pod-site {
-  --actor: var(--color-text-muted);
-}
-
-/* Fill, edge, name and role all carry the hue - one weak signal reads as a palette,
-   four aligned ones read as a character. */
-.pod[class*="pod-"] {
-  background: color-mix(in srgb, var(--actor) 26%, var(--color-surface-alt));
-  border: 2px solid var(--actor);
-}
-.pod[class*="pod-"] .who {
-  color: color-mix(in srgb, var(--actor) 45%, var(--color-text));
-  font-weight: 600;
-}
-.pod[class*="pod-"] .role {
-  color: color-mix(in srgb, var(--actor) 65%, var(--color-text));
+  overflow-wrap: anywhere;
 }
 
 /* Flush to the pod's edges - no inset, no rounding, so it reads as the pod's own
@@ -466,7 +430,7 @@ h2 {
   letter-spacing: 0.05em;
   text-transform: uppercase;
   color: var(--color-text-muted);
-  background: var(--color-bg);
+  background: var(--color-code);
   border: 0;
   border-top: 1px solid var(--color-border);
   padding: 0.32rem 0.6rem;
@@ -482,12 +446,6 @@ h2 {
   border-top-style: dashed;
 }
 
-/* Entra cards get their own badge colour. Green, yellow and red are reserved for
-   health here, so the layer marker uses the blue/purple family instead. */
-.kind.entra {
-  border-color: color-mix(in srgb, var(--color-accent, #8b8bf5) 55%, var(--color-border));
-  color: color-mix(in srgb, var(--color-accent, #8b8bf5) 70%, var(--color-text));
-}
 .mesh .mark {
   font-size: 0.85rem;
   line-height: 1;
@@ -642,23 +600,30 @@ h2 {
   display: flex;
   align-items: baseline;
   gap: 0.6rem;
+  white-space: nowrap;
 }
 .status {
   font-family: var(--font-mono);
   font-size: 0.85rem;
   font-weight: 600;
   /* Width held so "not run" → "calling…" → "HTTP 403" does not shift the row. */
-  min-width: 5.2rem;
-  text-align: right;
+  min-width: 7rem;
+  padding: 0.15rem 0.5rem;
+  border-radius: 4px;
+  text-align: center;
 }
-.status.ok {
-  color: var(--color-success);
+.status.ok,
+.status.no,
+.status.warn {
+  background: var(--color-success);
+  color: #161a21;
+  font-weight: 700;
 }
 .status.no {
-  color: var(--color-error);
+  background: var(--color-error);
 }
 .status.warn {
-  color: var(--color-warning);
+  background: var(--color-warning);
 }
 .status.idle {
   color: var(--color-text-muted);
@@ -711,10 +676,10 @@ button.run.primary {
 @keyframes invite {
   0%,
   100% {
-    box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-text) 45%, transparent);
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-accent) 60%, transparent);
   }
   50% {
-    box-shadow: 0 0 0 6px color-mix(in srgb, var(--color-text) 0%, transparent);
+    box-shadow: 0 0 0 8px color-mix(in srgb, var(--color-accent) 0%, transparent);
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -723,19 +688,16 @@ button.run.primary {
   }
 }
 
-/* Neutral fill, not a hue. Every pod now carries a character colour, and a solid
-   indigo button read as one more actor. The surface matches the .kind pill so it sits
-   with the chrome; the border and the pulse are what say "press me". */
+/* Launchpad's button blue. No type of thing uses it, so it only ever means "press me". */
 button.primary {
-  background: var(--color-surface-alt);
-  border-color: var(--color-text-muted);
-  border-width: 2px;
-  color: var(--color-text);
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  color: var(--color-on-accent);
 }
 button.primary:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--color-text) 12%, var(--color-surface-alt));
-  border-color: var(--color-text);
-  color: #fff;
+  background: var(--color-accent-hover);
+  border-color: var(--color-accent-hover);
+  color: var(--color-on-accent);
 }
 
 button:hover:not(:disabled) {
@@ -942,8 +904,14 @@ button:disabled {
   height: auto;
   color: var(--color-text-muted);
 }
+.diagram rect {
+  fill: var(--tile);
+}
+.diagram .type-data rect {
+  stroke: var(--color-text-muted);
+}
 .diagram .d-t {
-  fill: var(--color-text);
+  fill: var(--tile-text);
   font-family: var(--font-sans);
   font-size: 13px;
   font-weight: 600;
@@ -956,7 +924,7 @@ button:disabled {
   text-anchor: middle;
 }
 .diagram .d-s {
-  fill: var(--color-text-muted);
+  fill: var(--tile-text);
   font-size: 10.5px;
 }
 .diagram .d-id {
@@ -964,8 +932,9 @@ button:disabled {
   font-size: 12px;
 }
 .diagram .d-d {
+  fill: var(--tile-text);
   font-size: 11px;
-  opacity: 0.85;
+  font-weight: 700;
 }
 
 .close-rule {
@@ -1076,12 +1045,13 @@ button:disabled {
   flex: 1 1 14ch;
 }
 
-/* The heading alone carries the pod's hue. Blocks had a coloured left edge too, which
-   put a second green line a few pixels inside the band's own verdict rail and read as a
-   rendering fault. The .pod-* class sets --actor and nothing else, so one rule covers
-   every actor including off-platform destinations. */
+/* The heading is a small tile in the pod's type color, so it matches the pod above. */
 .yaml-col .yaml-h {
-  color: var(--actor, var(--color-text-muted));
+  width: fit-content;
+  padding: 0.15rem 0.5rem;
+  border-radius: 4px;
+  background: var(--tile);
+  color: var(--tile-text);
 }
 
 /* Answers "why is this column empty", which is the question the gap raises. Same grey
@@ -1161,7 +1131,7 @@ button:disabled {
     flex-basis: 100%;
   }
   .outcome {
-    flex: 1;
+    flex: 1 0 auto;
   }
   .status,
   .ms {
@@ -1170,7 +1140,7 @@ button:disabled {
   }
   button.run,
   button.run.primary {
-    flex: 1;
+    flex: 1 0 auto;
     min-width: 0;
   }
 
@@ -1253,7 +1223,7 @@ button:disabled {
 /* The one substring shared by "acting as" and "azp" - same colour on both sides so
    the match is visible without reading the surrounding label. */
 .token-id.linked {
-  color: var(--color-accent);
+  color: var(--color-accent-text);
   font-weight: 600;
 }
 .token-verdict {
