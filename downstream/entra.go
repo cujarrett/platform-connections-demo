@@ -74,16 +74,14 @@ type exchangedView struct {
 	As       string `json:"as"`
 }
 
-// scopeLabel pulls the app name out of "api://<tenant-guid>/<app-name>/.default" - the
-// one part of the scope worth reading. This row is one line, scrolled rather than
-// wrapped (styles.css .token-v), so without this the readable segment sits behind a
-// 36-character tenant GUID that nobody scrolls past to find it.
+// scopeLabel drops the tenant from "api://<tenant-guid>/platform-<namespace>/<app>/.default".
+// The row is one line and scrolls, so the readable part has to come first.
 func scopeLabel(scope string) string {
-	parts := strings.Split(strings.TrimPrefix(scope, "api://"), "/")
-	if len(parts) >= 2 && parts[1] != "" {
-		return parts[1]
+	_, name, ok := strings.Cut(strings.TrimPrefix(scope, "api://"), "/")
+	if !ok {
+		return scope
 	}
-	return scope
+	return strings.TrimSuffix(name, "/.default")
 }
 
 // The app name is the last segment of the SPIFFE ID this pod already proved.

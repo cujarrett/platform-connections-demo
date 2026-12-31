@@ -65,7 +65,7 @@ const HOMELAB = "https://github.com/cujarrett/homelab/blob/main"
 // Pinned to a commit, not to main. A line range on a moving branch drifts silently and
 // eventually points at the wrong block; a permalink keeps pointing at the code that
 // actually rendered the YAML above. Repin when the composition changes materially.
-const COMPOSITION_SHA = "085b775054873f230dd5113bdc5b61f43e38bfcb"
+const COMPOSITION_SHA = "5a19329477949276df86f66d1db41a9506908549"
 const COMPOSITION = `https://github.com/cujarrett/homelab/blob/${COMPOSITION_SHA}/platform/api/composition.yaml`
 
 // GitHub wants the hyphen in the anchor; the badge shows an en dash.
@@ -174,7 +174,7 @@ spec:
         #   and the cards below account for them. no wildcard anywhere
         - "platform-connections-demo/upstream-api.platform-connections-demo.svc.cluster.local"
         # ...one entry per declared destination`,
-        sources: [composition("the Sidecar egress list", 1354, 1419)],
+        sources: [composition("the Sidecar egress list", 1169, 1234)],
         actor: "caller",
       },
       {
@@ -200,7 +200,7 @@ spec:
               # ↓ the identity the caller proved with its certificate
               - "cluster.local/ns/platform-connections-demo/sa/authorized-api"
               # a grant always covers the whole API`,
-        sources: [composition("the AuthorizationPolicy template", 1287, 1331)],
+        sources: [composition("the AuthorizationPolicy template", 1102, 1146)],
         actor: "callee",
       },
     ],
@@ -262,7 +262,7 @@ spec:
     # and has no certificate to present. App traffic is unaffected.
     "9090":
       mode: PERMISSIVE`,
-        sources: [composition("the PeerAuthentication template", 1263, 1285)],
+        sources: [composition("the PeerAuthentication template", 1078, 1100)],
         actor: "callee",
       },
       {
@@ -287,7 +287,7 @@ spec:
             principals:
               - "cluster.local/ns/platform-connections-demo/sa/authorized-api"
 # unauthorized-api appears in no rule that carries the app port, so it is refused`,
-        sources: [composition("the AuthorizationPolicy template", 1287, 1331)],
+        sources: [composition("the AuthorizationPolicy template", 1102, 1146)],
         actor: "callee",
       },
     ],
@@ -336,7 +336,7 @@ spec:
     - number: 443
       name: tls
       protocol: TLS      # the app's own TLS passes straight through`,
-        sources: [composition("the ServiceEntry per declared host", 1420, 1477)],
+        sources: [composition("the ServiceEntry per declared host", 1235, 1292)],
         actor: "caller",
       },
       {
@@ -350,7 +350,7 @@ spec:
     - hosts:
         - "istio-system/*"   # istiod, where the sidecar gets its config and certs
         - "./api.open-meteo.com"   # known is not enough, this line permits it`,
-        sources: [composition("the Sidecar egress list", 1354, 1419)],
+        sources: [composition("the Sidecar egress list", 1169, 1234)],
         actor: "caller",
       },
     ],
@@ -407,7 +407,7 @@ spec:
         - "istio-system/*"   # istiod, where the sidecar gets its config and certs
         - "./api.open-meteo.com"    # the one host it declared
 # example.com is on no list, so there is nowhere to send it`,
-        sources: [composition("REGISTRY_ONLY and the Sidecar egress list", 1354, 1419)],
+        sources: [composition("REGISTRY_ONLY and the Sidecar egress list", 1169, 1234)],
         actor: "caller",
       },
     ],
@@ -460,7 +460,7 @@ spec:
         # ↓ every table in the region shares this one host
         - "./dynamodb.us-east-1.amazonaws.com"
         # ...and one more from entra, on the next card`,
-        sources: [composition("the Sidecar egress list", 1354, 1419)],
+        sources: [composition("the Sidecar egress list", 1169, 1234)],
         actor: "caller",
       },
       {
@@ -478,7 +478,7 @@ spec:
     - number: 443
       name: tls
       protocol: TLS`,
-        sources: [composition("the ServiceEntry per derived endpoint", 1420, 1477)],
+        sources: [composition("the ServiceEntry per derived endpoint", 1235, 1292)],
         actor: "caller",
       },
     ],
@@ -538,31 +538,17 @@ spec:
     rendered: [
       {
         code: `# the caller's own identity in Entra. no password field anywhere
-apiVersion: applications.azuread.m.upbound.io/v1beta1
-kind: Application
+apiVersion: entra.local.lab/v1alpha1
+kind: EntraApp
 metadata:
-  name: platform-connections-demo-authorized-api-entra
-spec:
-  forProvider:
-    displayName: platform-platform-connections-demo-authorized-api
-    api:
-      # v1 tokens are issued by sts.windows.net and fail issuer checks
-      requestedAccessTokenVersion: 2`,
-        sources: [composition("the Application template", 929, 968)],
-        actor: "caller",
-      },
-      {
-        code: `# why Entra believes the pod at all, and the reason there is no secret.
-# all three are matched literally - no wildcards, no prefixes
-apiVersion: applications.azuread.m.upbound.io/v1beta1
-kind: FederatedIdentityCredential
-spec:
-  forProvider:
-    issuer: https://oidc.mattjarrett.dev
-    subject: spiffe://homelab.local/ns/platform-connections-demo/sa/authorized-api
-    audiences:
-      - api://AzureADTokenExchange`,
-        sources: [composition("the FederatedIdentityCredential template", 990, 1006)],
+  name: authorized-api
+  namespace: platform-connections-demo
+# no spec. entra-controller works the rest out from the name and namespace,
+# then registers the app in Entra to trust this one pod and no other:
+#   issuer:   https://oidc.mattjarrett.dev
+#   subject:  spiffe://homelab.local/ns/platform-connections-demo/sa/authorized-api
+#   audience: api://AzureADTokenExchange`,
+        sources: [composition("the EntraApp template", 874, 882)],
         actor: "caller",
       },
       {
@@ -574,7 +560,7 @@ env:
     value: /entra-identity/token   # the SVID, kept fresh by a sidecar
   # ↓ one per app in consumes. the scope to ask a token for
   - name: ENTRA_SCOPE_UPSTREAM_API
-    value: api://<tenant>/platform-platform-connections-demo-upstream-api/.default
+    value: api://<tenant>/platform-platform-connections-demo/upstream-api/.default
 ---
 # and the way out to Entra, which no team declared
 kind: Sidecar
@@ -583,39 +569,36 @@ spec:
     - hosts:
         - "./login.microsoftonline.com"`,
         sources: [
-          composition("the Entra env injection", 573, 589),
-          composition("login.microsoftonline.com, derived from needing an identity", 251, 256),
+          composition("the Entra env injection", 545, 561),
+          composition("login.microsoftonline.com, derived from needing an identity", 223, 228),
         ],
         actor: "caller",
       },
       {
         code: `# the role this API offers
-apiVersion: applications.azuread.m.upbound.io/v1beta1
-kind: AppRole
+apiVersion: entra.local.lab/v1alpha1
+kind: EntraAppRole
 metadata:
-  name: platform-connections-demo-upstream-api-entra-role-data-read
+  name: upstream-api.data-read
 spec:
-  forProvider:
-    value: Data.Read
-    # not User - there is no person behind this call
-    allowedMemberTypes: ["Application"]`,
-        sources: [composition("the AppRole template", 1022, 1040)],
+  appName: upstream-api
+  name: Data.Read`,
+        sources: [composition("the EntraAppRole template", 888, 899)],
         actor: "callee",
       },
       {
         code: `# the grant itself, one per allowed caller
-apiVersion: app.azuread.m.upbound.io/v1beta1
-kind: RoleAssignment
+apiVersion: entra.local.lab/v1alpha1
+kind: EntraGrant
 metadata:
-  name: platform-connections-demo-upstream-api-entra-grant-data-read-platform-connections-demo-authorized-api
+  name: upstream-api.data-read.platform-connections-demo.authorized-api
 spec:
-  forProvider:
-    principalObjectIdRef:
-      name: platform-connections-demo-authorized-api-entra
-      namespace: platform-connections-demo
-    # its own principal, by the ID Crossplane already observed
-    resourceObjectId: <upstream-api principal ID>`,
-        sources: [composition("the RoleAssignment template", 1047, 1066)],
+  caller:
+    namespace: platform-connections-demo
+    name: authorized-api
+  role:
+    name: upstream-api.data-read`,
+        sources: [composition("the EntraGrant template", 902, 916)],
         actor: "callee",
       },
     ],
@@ -640,7 +623,7 @@ spec:
     deep: `<p>Nothing changed about the caller - same certificate, same gates, same token, <code>roles</code> still holding <code>Data.Read</code>. This route wants a role that is not in the list, and no signed token can be talked into containing it.</p>
 <p><b>Being let in is not being allowed to do everything.</b> The mesh answers once, at the door, for the whole workload. This answers per route.</p>
 <p><b>Two 403s that look identical and are not.</b> The earlier came from a proxy reading a certificate, this from app code reading a claim - so the response says which gate answered.</p>
-<p><b>Granting it is one line, and so is taking it back.</b> Adding this caller under <code>Data.Admin</code> renders one more <code>RoleAssignment</code>; deleting the line deletes the object, and the next token comes back without the role. Nothing to rotate, and no secret in anyone's hands to go and collect.</p>`,
+<p><b>Granting it is one line, and so is taking it back.</b> Adding this caller under <code>Data.Admin</code> renders one more <code>EntraGrant</code>; deleting the line deletes the object, and the next token comes back without the role. Nothing to rotate, and no secret in anyone's hands to go and collect.</p>`,
     declared: [
       {
         code: `consumes:
@@ -668,26 +651,28 @@ spec:
     rendered: [
       {
         code: `# both roles exist on the registration
-apiVersion: applications.azuread.m.upbound.io/v1beta1
-kind: AppRole
+apiVersion: entra.local.lab/v1alpha1
+kind: EntraAppRole
+metadata:
+  name: upstream-api.data-admin
 spec:
-  forProvider:
-    value: Data.Admin
-    allowedMemberTypes: ["Application"]`,
-        sources: [composition("one AppRole per declared role", 1022, 1040)],
+  appName: upstream-api
+  name: Data.Admin`,
+        sources: [composition("one EntraAppRole per declared role", 888, 899)],
         actor: "callee",
       },
       {
-        code: `# one RoleAssignment, for Data.Read only.
+        code: `# one EntraGrant, for Data.Read only.
 # there is no object granting Data.Admin - that absence is the refusal
-apiVersion: app.azuread.m.upbound.io/v1beta1
-kind: RoleAssignment
+apiVersion: entra.local.lab/v1alpha1
+kind: EntraGrant
 spec:
-  forProvider:
-    principalObjectIdRef:
-      name: platform-connections-demo-authorized-api-entra
-      namespace: platform-connections-demo`,
-        sources: [composition("one grant per allowed caller, and no more", 1047, 1066)],
+  caller:
+    namespace: platform-connections-demo
+    name: authorized-api
+  role:
+    name: upstream-api.data-read`,
+        sources: [composition("one grant per allowed caller, and no more", 902, 916)],
         actor: "callee",
       },
     ],
